@@ -112,6 +112,61 @@
           "url": "https://cerberustickets.wispbyte.app/#privacy"
         }
       ]
+    },
+    {
+      "id": "music-playback",
+      "question": "How do I play a song in Cerberus Music?",
+      "answer": "Join a voice channel and use /play name: followed by a song or public URL. That starts playback or adds the song to the queue. Use /search query: to choose from up to five matches.",
+      "terms": [
+        "play a song",
+        "play music",
+        "search for a song",
+        "start playback"
+      ],
+      "sources": [
+        {
+          "title": "Cerberus Music playback",
+          "url": "https://github.com/LowTideCoder/Cerberus-Music/tree/main#your-first-listening-session"
+        }
+      ]
+    },
+    {
+      "id": "music-queue",
+      "question": "How do I manage the queue in Cerberus Music?",
+      "answer": "Use /queue to see upcoming tracks, /move from: and to: to reorder them, or /playlist save name: to keep your current queue for later.",
+      "terms": [
+        "manage the queue",
+        "music queue",
+        "reorder tracks",
+        "save the queue"
+      ],
+      "sources": [
+        {
+          "title": "Cerberus Music queue management",
+          "url": "https://github.com/LowTideCoder/Cerberus-Music/tree/main#-queue-management"
+        }
+      ]
+    },
+    {
+      "id": "music-lavalink",
+      "question": "Does Cerberus Music need Lavalink?",
+      "answer": "A self-hosted Cerberus Music bot needs a Lavalink v4 node for playback. Configure the node separately. Spotify links require LavaSrc on that node.",
+      "terms": [
+        "need lavalink",
+        "lavalink v4",
+        "lavasrc",
+        "spotify links"
+      ],
+      "sources": [
+        {
+          "title": "Cerberus Music self-hosting",
+          "url": "https://github.com/LowTideCoder/Cerberus-Music/tree/main#self-hosting"
+        },
+        {
+          "title": "Cerberus Music supported platforms",
+          "url": "https://github.com/LowTideCoder/Cerberus-Music/tree/main#-supported-platforms"
+        }
+      ]
     }
   ]
 }
