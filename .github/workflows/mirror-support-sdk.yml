@@ -1,0 +1,61 @@
+name: Mirror Veyra Support SDK 1.0.0 to GitHub Packages
+on:
+  push:
+    branches: [release/support-sdk-github-1.0.0]
+
+permissions:
+  contents: read
+concurrency: mirror-veyra-support-1-0-0
+
+jobs:
+  check:
+    if: github.repository == 'lowtidecoder/veyra-api'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run test --prefix sdk
+      - name: Download and verify the already-public npm artifact
+        run: |
+          curl --proto '=https' -fsS 'https://registry.npmjs.org/@lowtidecoder/veyra-support/-/veyra-support-1.0.0.tgz' -o veyra-support-1.0.0.tgz
+          bash scripts/check-support-sdk-mirror.sh veyra-support-1.0.0.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-support-sdk
+          path: veyra-support-1.0.0.tgz
+          if-no-files-found: error
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: '@lowtidecoder'
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-support-sdk
+      - name: Publish only the verified tarball to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          expected='sha512-uMXW959bbEw1aH7/f04Q1dmFLkrXlL2NI6JkqH/g9X13TdOJ/+JfQrGhiOBU6Ofitd7wwBQDYBZh1t/n2skx8w=='
+          actual="sha512-$(openssl dgst -sha512 -binary veyra-support-1.0.0.tgz | openssl base64 -A)"
+          test "$actual" = "$expected"
+          published=$(npm view @lowtidecoder/veyra-support@1.0.0 dist.integrity --registry=https://npm.pkg.github.com 2>/dev/null || true)
+          if [ -n "$published" ]; then
+            test "$published" = "$expected"
+            exit
+          fi
+          npm publish ./veyra-support-1.0.0.tgz --ignore-scripts --registry=https://npm.pkg.github.com
+          test "$(npm view @lowtidecoder/veyra-support@1.0.0 dist.integrity --registry=https://npm.pkg.github.com)" = "$expected"
