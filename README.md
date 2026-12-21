@@ -44,3 +44,23 @@ If the service is publicly integrated, give the connector an explicit, fixed HTT
 `knowledge.v1.json` contains only material suitable for publication. Before deployment, the site operator should review each entry and source, including cost and privacy wording, and confirm use of the brand. Changes to published facts should be reviewed against the linked primary docs; do not copy issues, transcripts, or proprietary material into the bundle.
 
 A future staff-drafting version should be a separate authenticated integration, disabled by default. Authorize the staff member in Discord, require manual entry of a minimal public-safe prompt and an explicit preview/confirmation before sending, use scoped credentials and an HTTPS endpoint, and return the draft privately to the initiating member for review. It must never read or batch-export conversations; review provider processing, retention and costs before enabling.
+
+## Shared npm client
+
+The [Node SDK](sdk/) reads only preset public FAQ topics. It supports both
+`import` and `require` on Node.js 22+. Cerberus Tickets, Cerberus Music and
+Veyra Echo can use the same client without sending chat, playback activity or
+Discord identifiers. Leave `VEYRA_SUPPORT_ORIGIN` blank to keep outbound support
+lookup off.
+
+Build and test a local npm package from this repository:
+
+```sh
+npm run test --prefix sdk
+npm pack ./sdk
+npm install ./lowtidecoder-veyra-support-1.0.0.tgz
+```
+
+The preview npm archive is pinned by exact GitHub commit and npm lockfile
+integrity in each consuming bot. It is not a live API or an npm registry
+release.

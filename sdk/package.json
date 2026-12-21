@@ -1,0 +1,18 @@
+{
+  "name": "@lowtidecoder/veyra-support",
+  "version": "1.0.0",
+  "description": "Node.js client for fixed-topic Veyra public support lookups",
+  "license": "Apache-2.0",
+  "repository": {"type":"git","url":"git+https://github.com/lowtidecoder/veyra-api.git","directory":"sdk"},
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "main": "./index.cjs",
+  "types": "./index.d.cts",
+  "exports": {".": {
+    "import": {"types":"./index.d.mts","default":"./index.mjs"},
+    "require": {"types":"./index.d.cts","default":"./index.cjs"}
+  }},
+  "files": ["index.cjs","index.mjs","index.d.cts","index.d.mts","README.md","LICENSE"],
+  "scripts": {"test":"node --test","check":"node --check index.cjs && node --check index.mjs"},
+  "keywords": ["veyra","support","faq"]
+}
