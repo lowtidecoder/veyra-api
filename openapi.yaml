@@ -4,8 +4,10 @@ info:
   version: 1.0.0
   description: Deterministic lookups against published public documentation. Never submit credentials, identifiers, conversations, or ticket content.
 servers:
-  - url: https://support.example.com
-    description: Replace with the verified deployment origin.
+  - url: https://veyra-public-support.lowtidecoder.workers.dev
+    description: Hosted public FAQ service.
+  - url: http://127.0.0.1:8080
+    description: Local development only.
 paths:
   /health:
     get:

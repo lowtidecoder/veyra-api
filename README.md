@@ -4,6 +4,10 @@
 
 Dependency-free public FAQ lookup for Veyra. It serves a versioned, hand-reviewed knowledge bundle and matches plain questions against that bundle. It does **not** call a model, connect to Discord, read support cases, accept attachments, retain questions, or require provider credentials. Repeated identical queries on one bundle yield the same result. No answer is invented when no entry matches.
 
+## Use the public service
+
+The public FAQ API is available at `https://veyra-public-support.lowtidecoder.workers.dev`. It requires no credentials and does not accept private support messages. For a bot that should use it, set `VEYRA_SUPPORT_ORIGIN` to that exact HTTPS origin. The API publishes [service health](https://veyra-public-support.lowtidecoder.workers.dev/health) and [public knowledge](https://veyra-public-support.lowtidecoder.workers.dev/v1/knowledge).
+
 ## Start locally
 
 Use Node.js 22 or later:
