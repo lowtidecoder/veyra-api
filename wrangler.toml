@@ -1,0 +1,24 @@
+name = "veyra-public-support"
+main = "worker.mjs"
+compatibility_date = "2025-09-01"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
+
+# Choose unused IDs if another Worker on the same account uses these namespaces.
+# Thresholds are approximate and apply per Cloudflare location, not globally.
+[[ratelimits]]
+name = "LOOKUP_LOCATION_RATE"
+namespace_id = "380591"
+[ratelimits.simple]
+limit = 300
+period = 60
+
+[[ratelimits]]
+name = "LOOKUP_CLIENT_RATE"
+namespace_id = "380592"
+[ratelimits.simple]
+limit = 20
+period = 60

@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "engines": {"node": ">=22"},
-  "scripts": {"start": "node server.mjs", "test": "node --test", "check": "node --check server.mjs"},
+  "scripts": {"start": "node server.mjs", "test": "node --test", "check": "node --check server.mjs && node --check support-core.mjs && node --check worker.mjs"},
   "license": "Apache-2.0"
 }

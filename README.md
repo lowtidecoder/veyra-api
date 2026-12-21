@@ -64,3 +64,24 @@ npm install ./lowtidecoder-veyra-support-1.0.0.tgz
 The preview npm archive is pinned by exact GitHub commit and npm lockfile
 integrity in each consuming bot. It is not a live API or an npm registry
 release.
+
+## Cloudflare Workers (Free-compatible)
+
+The Worker runs the same curated FAQ matcher and privacy checks as the Node server. There are no API keys, paid bindings, storage, model calls or outbound HTTP requests. This config uses the account’s `workers.dev` HTTPS address; no DNS change is required. Responses are not cached. The API must never receive private conversations, account identifiers, credentials or transcripts, even if an input screening rule would happen to catch them. The app never logs request bodies, URLs or IPs; this is not a promise about Cloudflare’s own infrastructure and security processing.
+
+Use Node.js 22+ and [Wrangler](https://developers.cloudflare.com/workers/wrangler/install-and-update/) 4.36 or later. Example with a pinned CLI:
+
+```sh
+npx --yes wrangler@4.176.0 dev --local --ip 127.0.0.1 --port 8787
+curl -fsS http://127.0.0.1:8787/health
+curl -fsS -H 'Content-Type: application/json' \
+  --data '{"question":"How do I open a Cerberus Tickets ticket?"}' \
+  http://127.0.0.1:8787/v1/lookup
+npx --yes wrangler@4.176.0 deploy --dry-run
+```
+
+To publish, use the account owner’s Cloudflare session (`wrangler login`) and run the pinned command with `deploy` without `--dry-run` on the **Workers Free** account. Confirm the HTTPS endpoints before setting a bot’s `VEYRA_SUPPORT_ORIGIN`. Do not put Cloudflare credentials in Discord or GitHub. If either rate-limit namespace ID in `wrangler.toml` is already in use on the account, choose two unused IDs to avoid sharing counters with another Worker.
+
+- Lookups are bounded to 2 KiB with a 3-second body read deadline. Compressed requests are rejected. A disabled/unavailable limiter fails the lookup closed with `503`; exceeding a lookup quota yields `429`.
+- [Cloudflare’s rate-limit bindings](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) implement approximate per-location limits: 300 lookups/minute shared, then 20/minute per client ingress IP within each location. This is not a strict global limit. Shared NAT or proxy addresses may share a client quota. Workers Free is also subject to the account-wide [platform quotas](https://developers.cloudflare.com/workers/platform/limits/).
+- `/health` and `/v1/knowledge` stay keyless, read-only, and subject to the platform account quota. Do not use this as a billable upstream or a queue.
