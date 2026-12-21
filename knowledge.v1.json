@@ -1,0 +1,33 @@
+{
+  "version":"1",
+  "entries":[
+    {
+      "id":"local-chat",
+      "question":"Can I use Veyra AI without an API key?",
+      "answer":"Yes. Use Browser mode and download a compatible model from the Library, or find one on Hugging Face. Browser mode runs inference in your browser. Hosted mode requires provider configuration and may incur provider charges.",
+      "terms":["api key","browser mode","on device","no key","local chat","without a key"],
+      "sources":[{"title":"Veyra AI: choose where your model runs","url":"https://github.com/lowtidecoder/Veyra-AI#choose-where-your-model-runs"}]
+    },
+    {
+      "id":"self-host",
+      "question":"How do I self-host Veyra AI?",
+      "answer":"Follow the project’s Docker instructions to run Veyra AI on localhost. Its documented Compose setup stores data in the veyra-data volume. The standalone Veyra Local install is another option; it omits cloud features.",
+      "terms":["self host","docker","compose","install locally","localhost","standalone","download"],
+      "sources":[{"title":"Veyra AI: run with Docker","url":"https://github.com/lowtidecoder/Veyra-AI#run-with-docker"}]
+    },
+    {
+      "id":"echo",
+      "question":"What is Veyra Echo?",
+      "answer":"Veyra Echo is a separate Discord assistant. Its README documents the available commands and installation. Echo sends submitted prompts to Groq and does not read channel history; keep sensitive information out of prompts.",
+      "terms":["veyra echo","echo discord","echo command","groq","echo bot"],
+      "sources":[{"title":"Veyra Echo project documentation","url":"https://github.com/lowtidecoder/Veyra-Echo"}]
+    },
+    {
+      "id":"project-issues",
+      "question":"Where do I report a bug in Veyra AI?",
+      "answer":"Use the Veyra AI GitHub issue tracker for reproducible product bugs. Include the app version and steps to reproduce, but remove credentials, private chat and personal details from any example you post.",
+      "terms":["report a bug","issue tracker","github issue","broken","bug report","reproduce"],
+      "sources":[{"title":"Veyra AI issue tracker","url":"https://github.com/lowtidecoder/Veyra-AI/issues"}]
+    }
+  ]
+}
