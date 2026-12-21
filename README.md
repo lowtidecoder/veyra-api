@@ -1,6 +1,6 @@
 # Veyra Public Support API · v1
 
-[Developer docs](https://veyra-ai.wisp.uno/api/) · [Veyra AI website](https://veyra-ai.wisp.uno/)
+[Developer docs](https://veyra-ai.wisp.uno/api/) · [Live FAQ demo](https://veyra-ai.wisp.uno/api/#live-demo) · [GitHub release](https://github.com/lowtidecoder/veyra-api/releases/tag/v1.0.0) · [npm](https://www.npmjs.com/package/@lowtidecoder/veyra-support/v/1.0.0)
 
 Dependency-free public FAQ lookup for Veyra. It serves a versioned, hand-reviewed knowledge bundle and matches plain questions against that bundle. It does **not** call a model, connect to Discord, read support cases, accept attachments, retain questions, or require provider credentials. Repeated identical queries on one bundle yield the same result. No answer is invented when no entry matches.
 
@@ -9,6 +9,14 @@ Dependency-free public FAQ lookup for Veyra. It serves a versioned, hand-reviewe
 The public FAQ API is available at `https://veyra-public-support.lowtidecoder.workers.dev`. It requires no credentials and does not accept private support messages. For a bot that should use it, set `VEYRA_SUPPORT_ORIGIN` to that exact HTTPS origin. The API publishes [service health](https://veyra-public-support.lowtidecoder.workers.dev/health) and [public knowledge](https://veyra-public-support.lowtidecoder.workers.dev/v1/knowledge).
 
 The [live browser demo](https://veyra-ai.wisp.uno/api/#live-demo) uses the hosted `GET /v1/demo/<topic>` route. It only accepts predefined FAQ topic IDs and shares the lookup quotas. Cross-origin browser access on this demo route is restricted to the two official documentation sites; `/v1/lookup` remains available to server-to-server clients.
+
+Try a live, preset FAQ with no setup:
+
+```sh
+curl https://veyra-public-support.lowtidecoder.workers.dev/v1/demo/music-lavalink
+```
+
+The demo returns an answer from the nine published FAQ topics, its source links, and a topic ID. The SDK works with ES modules and CommonJS on Node.js 22+. Installing it does not enable any existing Discord bot integration automatically.
 
 ## Start locally
 
@@ -35,7 +43,7 @@ curl -s http://127.0.0.1:8080/v1/lookup \
   -d '{"question":"Can I self-host Veyra AI with Docker?"}'
 ```
 
-See the [OpenAPI spec](openapi.yaml). Clients must send one short public product question and nothing else. Never pass ticket bodies, transcript excerpts, dialogue turns, usernames, IDs, credentials, contact details, upload links, or any other private content. The service rejects common private-input patterns but cannot automatically recognize all sensitive material. It does not log or echo the request body. Configure access logging, telemetry and proxies consistently with that privacy boundary. If you want to use it from a browser on another origin, proxy from your site server; the API does not publish a CORS grant.
+See the [OpenAPI spec](openapi.yaml). Clients must send one short public product question and nothing else. Never pass ticket bodies, transcript excerpts, dialogue turns, usernames, IDs, credentials, contact details, upload links, or any other private content. The service rejects common private-input patterns but cannot automatically recognize all sensitive material. It does not log or echo the request body. Configure access logging, telemetry and proxies consistently with that privacy boundary. The hosted demo GET route grants browser access only to the two official docs origins. Use your own server for calls from other sites; POST lookup does not grant cross-origin browser access.
 
 ## Production and quotas
 
