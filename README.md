@@ -86,11 +86,9 @@ still reference the pre-release GitHub archive until their lockfiles are updated
 
 ## Chat API
 
-The repository also carries an OpenAI-compatible chat API with Veyra's code modes
-(`Build`, `Debug`, `Explain`, `Refactor`, `Test`, `Review`, `Optimize`, `Document`) and a
-client for bots. It lives in [`chat-api/`](chat-api/) with its own `package.json` and
-tests, and is not part of the public support service. See
-[`chat-api/README.md`](chat-api/README.md) to run it or install it into a Discord bot.
+The OpenAI-compatible chat API with Veyra's code modes moved to its own repository:
+[`lowtidecoder/veyra-cloud`](https://github.com/lowtidecoder/veyra-cloud). It is not part
+of the public support service.
 
 ## Cloudflare Workers (Free-compatible)
 
