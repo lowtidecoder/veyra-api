@@ -59,7 +59,13 @@ Veyra Echo can use the same client without sending chat, playback activity or
 Discord identifiers. Leave `VEYRA_SUPPORT_ORIGIN` blank to keep outbound support
 lookup off.
 
-Build and test a local npm package from this repository:
+Install the [public npm package](https://www.npmjs.com/package/@lowtidecoder/veyra-support/v/1.0.0):
+
+```sh
+npm install @lowtidecoder/veyra-support@1.0.0
+```
+
+To build and test a local copy instead:
 
 ```sh
 npm run test --prefix sdk
@@ -67,9 +73,8 @@ npm pack ./sdk
 npm install ./lowtidecoder-veyra-support-1.0.0.tgz
 ```
 
-The preview npm archive is pinned by exact GitHub commit and npm lockfile
-integrity in each consuming bot. It is not a live API or an npm registry
-release.
+The SDK is separate from the API server. Existing integration branches may
+still reference the pre-release GitHub archive until their lockfiles are updated.
 
 ## Cloudflare Workers (Free-compatible)
 
