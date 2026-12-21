@@ -8,6 +8,8 @@ Dependency-free public FAQ lookup for Veyra. It serves a versioned, hand-reviewe
 
 The public FAQ API is available at `https://veyra-public-support.lowtidecoder.workers.dev`. It requires no credentials and does not accept private support messages. For a bot that should use it, set `VEYRA_SUPPORT_ORIGIN` to that exact HTTPS origin. The API publishes [service health](https://veyra-public-support.lowtidecoder.workers.dev/health) and [public knowledge](https://veyra-public-support.lowtidecoder.workers.dev/v1/knowledge).
 
+The [live browser demo](https://veyra-ai.wisp.uno/api/#live-demo) uses the hosted `GET /v1/demo/<topic>` route. It only accepts predefined FAQ topic IDs and shares the lookup quotas. Cross-origin browser access on this demo route is restricted to the two official documentation sites; `/v1/lookup` remains available to server-to-server clients.
+
 ## Start locally
 
 Use Node.js 22 or later:

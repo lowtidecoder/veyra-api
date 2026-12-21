@@ -11,6 +11,27 @@ const HEADERS={
 };
 const send=(status,data,headers)=>new Response(JSON.stringify(data),{status,headers:{...HEADERS,...headers}});
 const methodNotAllowed=allow=>send(405,{error:'Method not allowed.'},{Allow:allow});
+const DEMO_ORIGINS=new Set(['https://veyra-ai.wisp.uno','https://lowtidecoder.github.io']);
+const DEMO_TOPICS=new Map(publicKB.entries.map(entry=>[entry.id,entry.question]));
+
+async function demo(request,env,topic){
+  const origin=request.headers.get('Origin');
+  const headers={Vary:'Origin'};
+  if(origin!==null){
+    if(!DEMO_ORIGINS.has(origin))return send(403,{error:'This website is not an approved demo origin.'},headers);
+    headers['Access-Control-Allow-Origin']=origin;
+  }
+  if(request.method!=='GET')return send(405,{error:'Method not allowed.'},{...headers,Allow:'GET'});
+  const question=DEMO_TOPICS.get(topic);
+  if(!question)return send(404,{error:'Unknown demo topic.'},headers);
+  try{
+    if(!await take(request,env))return send(429,{error:'Lookup limit reached; retry shortly.'},{...headers,'Retry-After':'60'});
+    return send(200,lookup(question),headers);
+  }catch{
+    return send(503,{error:'Lookup temporarily unavailable.'},headers);
+  }
+}
+
 
 async function parseBody(request,timeoutMs){
   const type=request.headers.get('content-type')?.split(';',1)[0].trim().toLowerCase();
@@ -66,6 +87,8 @@ export async function handleWorkerRequest(request,env,{bodyTimeoutMs=DEADLINE_MS
     const url=new URL(request.url);
     // Routes are exact and accept no input in a URL/query string.
     if(url.href.includes('?'))return send(404,{error:'Not found.'});
+    const demoMatch=/^\/v1\/demo\/([a-z0-9-]{1,40})$/.exec(url.pathname);
+    if(demoMatch)return demo(request,env,demoMatch[1]);
     switch(url.pathname){
       case '/health':
         return request.method==='GET'?send(200,{status:'ok',version:'1'}):methodNotAllowed('GET');

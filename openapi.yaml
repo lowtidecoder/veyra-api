@@ -80,6 +80,24 @@ paths:
             Retry-After:
               schema: {type: integer, minimum: 1}
         '503': {description: Lookup rate control is temporarily unavailable.}
+  /v1/demo/{topic}:
+    servers:
+      - url: https://veyra-public-support.lowtidecoder.workers.dev
+    get:
+      summary: Try a published question from an approved docs site.
+      parameters:
+        - name: topic
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [local-chat, self-host, echo, project-issues, cerberus-open, cerberus-privacy, music-playback, music-queue, music-lavalink]
+      responses:
+        '200':
+          description: The published FAQ answer, fixed question, and source links.
+        '403': {description: Unapproved browser origin.}
+        '404': {description: Unknown preset topic.}
+        '429': {description: Lookup quota exceeded.}
 components:
   schemas:
     Source:

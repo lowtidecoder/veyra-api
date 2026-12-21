@@ -63,3 +63,28 @@ test('Worker fails closed with no binding, denies quota, never trusts X-Real-IP'
   assert.equal(limited.headers.get('retry-after'),'60');
   assert.deepEqual(keys,['lookup:v1','192.0.2.8']);
 });
+
+test('live browser demo returns curated topics only and CORS stays scoped',async()=>{
+  const known=['https://veyra-ai.wisp.uno','https://lowtidecoder.github.io'];
+  for(const origin of known){
+    const got=await worker.fetch(new Request(base+'/v1/demo/local-chat',{headers:{Origin:origin}}),settings());
+    assert.equal(got.status,200);assert.equal(got.headers.get('access-control-allow-origin'),origin);
+    assert.equal(got.headers.get('vary'),'Origin');assert.equal(got.headers.get('access-control-allow-credentials'),null);
+    const result=await got.json();
+    assert.equal(result.id,'local-chat');assert.equal(result.question,question);assert.equal(result.matched,true);
+    assert.ok(result.sources.length);
+  }
+  for(const origin of ['null','https://veyra-ai.wisp.uno.bad.example','https://unrelated.example']){
+    const got=await worker.fetch(new Request(base+'/v1/demo/local-chat',{headers:{Origin:origin}}),settings());
+    assert.equal(got.status,403);assert.equal(got.headers.get('access-control-allow-origin'),null);
+  }
+  for(const path of ['/v1/demo/not-a-topic','/v1/demo/local-chat?question=anything','/v1/demo/user@example.com']){
+    assert.equal((await worker.fetch(new Request(base+path),settings())).status,404);
+  }
+  const bogus=await worker.fetch(new Request(base+'/v1/demo/local-chat',{method:'POST'}),settings());
+  assert.equal(bogus.status,405);
+  const offline=await worker.fetch(new Request(base+'/v1/demo/local-chat',{headers:{Origin:known[0]}}),{});
+  assert.equal(offline.status,503);assert.equal(offline.headers.get('access-control-allow-origin'),known[0]);
+  const quota=await worker.fetch(new Request(base+'/v1/demo/local-chat'),{...settings(),LOOKUP_CLIENT_RATE:{limit:async()=>({success:false})}});
+  assert.equal(quota.status,429);assert.equal(quota.headers.get('retry-after'),'60');
+});
