@@ -1,5 +1,7 @@
 # Veyra Public Support API · v1
 
+[Developer docs](https://veyra-ai.wisp.uno/api/) · [Veyra AI website](https://veyra-ai.wisp.uno/)
+
 Dependency-free public FAQ lookup for Veyra. It serves a versioned, hand-reviewed knowledge bundle and matches plain questions against that bundle. It does **not** call a model, connect to Discord, read support cases, accept attachments, retain questions, or require provider credentials. Repeated identical queries on one bundle yield the same result. No answer is invented when no entry matches.
 
 ## Start locally
