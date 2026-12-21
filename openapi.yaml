@@ -69,6 +69,7 @@ paths:
                     items: {$ref: '#/components/schemas/Source'}
                 required: [version, matched, answer, sources]
         '400': {description: Malformed or disallowed input.}
+        '408': {description: Request body exceeded the Workers read deadline.}
         '413': {description: Body is larger than 2 KiB.}
         '415': {description: Expected uncompressed application/json.}
         '429':
@@ -76,6 +77,7 @@ paths:
           headers:
             Retry-After:
               schema: {type: integer, minimum: 1}
+        '503': {description: Lookup rate control is temporarily unavailable.}
 components:
   schemas:
     Source:
