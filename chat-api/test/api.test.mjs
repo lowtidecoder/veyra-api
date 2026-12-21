@@ -2,9 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+// Resolve the server next to this test so the suite runs from any working directory.
+const serverPath = fileURLToPath(new URL('../src/server.js', import.meta.url));
 
 const PORT = 9876;
-const child = spawn(process.execPath, ['src/server.js'], {
+const child = spawn(process.execPath, [serverPath], {
   env: {
     ...process.env,
     PORT: String(PORT),
