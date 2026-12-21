@@ -84,6 +84,14 @@ npm install ./lowtidecoder-veyra-support-1.0.0.tgz
 The SDK is separate from the API server. Existing integration branches may
 still reference the pre-release GitHub archive until their lockfiles are updated.
 
+## Chat API
+
+The repository also carries an OpenAI-compatible chat API with Veyra's code modes
+(`Build`, `Debug`, `Explain`, `Refactor`, `Test`, `Review`, `Optimize`, `Document`) and a
+client for bots. It lives in [`chat-api/`](chat-api/) with its own `package.json` and
+tests, and is not part of the public support service. See
+[`chat-api/README.md`](chat-api/README.md) to run it or install it into a Discord bot.
+
 ## Cloudflare Workers (Free-compatible)
 
 The Worker runs the same curated FAQ matcher and privacy checks as the Node server. There are no API keys, paid bindings, storage, model calls or outbound HTTP requests. This config uses the account’s `workers.dev` HTTPS address; no DNS change is required. Responses are not cached. The API must never receive private conversations, account identifiers, credentials or transcripts, even if an input screening rule would happen to catch them. The app never logs request bodies, URLs or IPs; this is not a promise about Cloudflare’s own infrastructure and security processing.
