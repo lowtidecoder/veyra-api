@@ -1,0 +1,96 @@
+openapi: 3.1.0
+info:
+  title: Veyra Public Support API
+  version: 1.0.0
+  description: Deterministic lookups against published public documentation. Never submit credentials, identifiers, conversations, or ticket content.
+servers:
+  - url: https://support.example.com
+    description: Replace with the verified deployment origin.
+paths:
+  /health:
+    get:
+      responses:
+        '200':
+          description: Minimal service status.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {const: ok}
+                  version: {const: '1'}
+                required: [status, version]
+  /v1/knowledge:
+    get:
+      responses:
+        '200':
+          description: Published FAQ bundle.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version: {type: string}
+                  entries:
+                    type: array
+                    items: {$ref: '#/components/schemas/Entry'}
+                required: [version, entries]
+  /v1/lookup:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                question:
+                  type: string
+                  minLength: 4
+                  maxLength: 350
+                  description: Plain one-line public product question.
+              required: [question]
+      responses:
+        '200':
+          description: Curated FAQ match or an explicit no-match with a documentation link.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version: {type: string}
+                  matched: {type: boolean}
+                  id: {type: string}
+                  question: {type: string, description: Curated FAQ question, never the input.}
+                  answer: {type: string}
+                  sources:
+                    type: array
+                    items: {$ref: '#/components/schemas/Source'}
+                required: [version, matched, answer, sources]
+        '400': {description: Malformed or disallowed input.}
+        '413': {description: Body is larger than 2 KiB.}
+        '415': {description: Expected uncompressed application/json.}
+        '429':
+          description: Lookup quota exceeded.
+          headers:
+            Retry-After:
+              schema: {type: integer, minimum: 1}
+components:
+  schemas:
+    Source:
+      type: object
+      properties:
+        title: {type: string}
+        url: {type: string, format: uri}
+      required: [title, url]
+    Entry:
+      type: object
+      properties:
+        id: {type: string}
+        question: {type: string}
+        answer: {type: string}
+        sources:
+          type: array
+          items: {$ref: '#/components/schemas/Source'}
+      required: [id, question, answer, sources]
