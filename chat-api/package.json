@@ -10,10 +10,10 @@
     "./client": "./src/client.js",
     "./server": "./src/server.js"
   },
-  "files": ["src", "examples", "README.md"],
+  "files": ["src", "examples", "README.md", "LICENSE"],
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test test/api.test.mjs test/client.test.mjs"
+    "test": "node --test test/*.test.mjs"
   },
   "engines": { "node": ">=20.0.0" },
   "keywords": ["veyra", "ai", "openai", "chatbot", "discord", "discord.js", "code"],

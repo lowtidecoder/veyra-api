@@ -12,6 +12,7 @@ const child = spawn(process.execPath, [serverPath], {
   env: {
     ...process.env,
     PORT: String(PORT),
+    VEYRA_HOST: '127.0.0.1',
     OPENAI_API_KEY: 'sk-proj-test',
     OPENAI_BASE_URL: 'http://127.0.0.1:9877/v1',
     VEYRA_API_KEYS: 'test-key',
@@ -49,17 +50,17 @@ const upstream = createServer(async (req, res) => {
 });
 
 const post = (body, headers = { Authorization: 'Bearer test-key' }) =>
-  fetch(`http://localhost:${PORT}/v1/chat/completions`, {
+  fetch(`http://127.0.0.1:${PORT}/v1/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
   });
 
 test('chat, code modes, auth, streaming and rate limiting', async () => {
-  await new Promise((r) => upstream.listen(9877, r));
+  await new Promise((r) => upstream.listen(9877, '127.0.0.1', r));
   await new Promise((r) => setTimeout(r, 400));
 
-  const health = await fetch(`http://localhost:${PORT}/health`);
+  const health = await fetch(`http://127.0.0.1:${PORT}/health`);
   assert.equal(health.status, 200);
   const h = await health.json();
   assert.equal(h.openai, true);

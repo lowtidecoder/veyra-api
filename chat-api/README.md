@@ -12,7 +12,8 @@ at the repository root.
 
 ```bash
 npm install
-OPENAI_API_KEY=sk-... npm start
+export OPENAI_API_KEY="your-server-key"
+npm start
 ```
 
 | Env | Default | What it does |
@@ -20,21 +21,24 @@ OPENAI_API_KEY=sk-... npm start
 | `OPENAI_API_KEY` | — | Required. The server's OpenAI key. |
 | `OPENAI_MODEL` | `gpt-5.4-mini` | Model used when a request doesn't name one. |
 | `OPENAI_BASE_URL` | `https://api.openai.com/v1` | Point at any OpenAI-compatible endpoint. |
-| `VEYRA_API_KEYS` | unset | Comma-separated bearer keys. Unset means the API is open. |
+| `VEYRA_API_KEYS` | unset | Comma-separated bearer keys. Unset allows unauthenticated requests only on loopback. |
 | `VEYRA_RATE_MAX` | `30` | Requests allowed per key per window. |
 | `VEYRA_RATE_WINDOW_MS` | `60000` | Window length for the rate limit. |
+| `VEYRA_HOST` | `127.0.0.1` | Listening address. A non-loopback bind requires bearer keys. |
 | `PORT` | `3000` | Listen port. |
+
+Use a separate provider key and set spending limits before deployment. Keep the server on loopback behind an authenticated HTTPS reverse proxy unless your host requires a non-loopback bind. Never expose a plain HTTP port directly to the internet or send private Discord conversations by default.
 
 ## Use it from a bot
 
 ```bash
-npm i veyra-api discord.js
+npm install ./veyra-api-1.1.0.tgz discord.js
 ```
 
 ```js
 import { createClient } from 'veyra-api';
 
-const veyra = createClient({ baseUrl: 'http://localhost:3000', apiKey: 'my-key' });
+const veyra = createClient({ baseUrl: 'http://127.0.0.1:3000', apiKey: 'my-key' });
 
 const reply = await veyra.chat({
   messages: [{ role: 'user', content: 'Explain this function.' }],
@@ -100,14 +104,9 @@ Runs the server as a child process against a fake upstream (auth, default model,
 reaching the system prompt, streaming, unknown task, rate limit) and the client against a
 stand-in server (chat, stream, health, error status).
 
-## Publish
+## Download
 
-From this directory:
-
-```bash
-npm login
-npm publish
-```
+Get `veyra-api-1.1.0.tgz` from [GitHub Releases](https://github.com/lowtidecoder/veyra-api/releases/tag/v1.1.0). This chat package is separate from the public npm support SDK.
 
 `publishConfig.access` is `public`; the package publishes only `src`, `examples` and this
 README.
