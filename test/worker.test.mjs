@@ -65,7 +65,7 @@ test('Worker fails closed with no binding, denies quota, never trusts X-Real-IP'
 });
 
 test('live browser demo returns curated topics only and CORS stays scoped',async()=>{
-  const known=['https://veyra-ai.wisp.uno','https://lowtidecoder.github.io'];
+  const known=['https://veyra-ai.wisp.uno','https://veyra-ai-studio.github.io'];
   for(const origin of known){
     const got=await worker.fetch(new Request(base+'/v1/demo/local-chat',{headers:{Origin:origin}}),settings());
     assert.equal(got.status,200);assert.equal(got.headers.get('access-control-allow-origin'),origin);
@@ -74,7 +74,7 @@ test('live browser demo returns curated topics only and CORS stays scoped',async
     assert.equal(result.id,'local-chat');assert.equal(result.question,question);assert.equal(result.matched,true);
     assert.ok(result.sources.length);
   }
-  for(const origin of ['null','https://veyra-ai.wisp.uno.bad.example','https://unrelated.example']){
+  for(const origin of ['null','https://lowtidecoder.github.io','https://veyra-ai-studio.github.io.bad.example','https://veyra-ai.wisp.uno.bad.example','https://unrelated.example']){
     const got=await worker.fetch(new Request(base+'/v1/demo/local-chat',{headers:{Origin:origin}}),settings());
     assert.equal(got.status,403);assert.equal(got.headers.get('access-control-allow-origin'),null);
   }

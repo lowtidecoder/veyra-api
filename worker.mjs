@@ -11,7 +11,7 @@ const HEADERS={
 };
 const send=(status,data,headers)=>new Response(JSON.stringify(data),{status,headers:{...HEADERS,...headers}});
 const methodNotAllowed=allow=>send(405,{error:'Method not allowed.'},{Allow:allow});
-const DEMO_ORIGINS=new Set(['https://veyra-ai.wisp.uno','https://lowtidecoder.github.io']);
+const DEMO_ORIGINS=new Set(['https://veyra-ai.wisp.uno','https://veyra-ai-studio.github.io']);
 const DEMO_TOPICS=new Map(publicKB.entries.map(entry=>[entry.id,entry.question]));
 
 async function demo(request,env,topic){
