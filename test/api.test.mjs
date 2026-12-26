@@ -24,6 +24,20 @@ test('public endpoints expose sourced, versioned FAQ and no routing knobs',async
   assert.equal(body.version,'1');assert.ok(body.entries.length>=4);
   assert.ok(body.entries.every(item=>!item.terms && item.sources.every(src=>new URL(src.url).protocol==='https:')));
 });
+test('Tickets public help sources point to reachable canonical repository sections',async t=>{
+  const f=await fixture(t);
+  const expected={
+    'cerberus-open':'https://github.com/Cerberus-Bots/Cerberus-Tickets#commands',
+    'cerberus-privacy':'https://github.com/Cerberus-Bots/Cerberus-Tickets#privacy-and-transcripts',
+  };
+  const knowledge=await (await fetch(f.url+'/v1/knowledge')).json();
+  for(const [id,url] of Object.entries(expected)){
+    const entry=knowledge.entries.find(e=>e.id===id);
+    assert.equal(entry.sources[0].url,url);
+    const lookup=await (await f.post({question:entry.question})).json();
+    assert.equal(lookup.sources[0].url,url);
+  }
+});
 test('lookup is deterministic and returns only curated answers and sources',async t=>{
   const f=await fixture(t);
   const q={question:'How can I self-host using Docker?'};

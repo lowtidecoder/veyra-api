@@ -21,12 +21,18 @@ const SOURCE_URLS=new Set([
   'https://github.com/lowtidecoder/Veyra-AI#run-with-docker',
   'https://github.com/lowtidecoder/Veyra-AI/issues',
   'https://github.com/lowtidecoder/Veyra-Echo',
-  'https://cerberustickets.wispbyte.app/#commands',
-  'https://cerberustickets.wispbyte.app/#privacy',
+  'https://github.com/Cerberus-Bots/Cerberus-Tickets#commands',
+  'https://github.com/Cerberus-Bots/Cerberus-Tickets#privacy-and-transcripts',
   'https://github.com/LowTideCoder/Cerberus-Music/tree/main#your-first-listening-session',
   'https://github.com/LowTideCoder/Cerberus-Music/tree/main#-queue-management',
   'https://github.com/LowTideCoder/Cerberus-Music/tree/main#self-hosting',
   'https://github.com/LowTideCoder/Cerberus-Music/tree/main#-supported-platforms',
+]);
+// Exact legacy aliases only. Keep fixed public help links useful while the
+// deployed API and clients are upgraded separately.
+const LEGACY_SOURCE_URLS=new Map([
+  ['https://cerberustickets.wispbyte.app/#commands','https://github.com/Cerberus-Bots/Cerberus-Tickets#commands'],
+  ['https://cerberustickets.wispbyte.app/#privacy','https://github.com/Cerberus-Bots/Cerberus-Tickets#privacy-and-transcripts'],
 ]);
 function normalizeSupportOrigin(origin){
   if(origin==null||(typeof origin==='string'&&!origin.trim()))return null;
@@ -91,7 +97,7 @@ function createSupportClient({origin,timeoutMs=DEFAULT_TIMEOUT,fetch:fetchFn=glo
           if(result?.version!=='1'||result.matched!==true||result.question!==question||!Array.isArray(result.sources))return null;
           const answer=safeAnswer(result.answer);
           if(!answer)return null;
-          const sources=[...new Set(result.sources.slice(0,8).map(source=>source?.url).filter(url=>SOURCE_URLS.has(url)))].slice(0,3);
+          const sources=[...new Set(result.sources.slice(0,8).map(source=>source?.url).map(url=>LEGACY_SOURCE_URLS.get(url)??url).filter(url=>SOURCE_URLS.has(url)))].slice(0,3);
           return {answer,sources};
         })()]);
       } catch {return null;}
