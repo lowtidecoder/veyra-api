@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
+import http from 'node:http';
 import {createSupportServer,config} from '../server.mjs';
-async function fixture(t,opts={}){
+async function fixture(t,opts={},options={}){
   let clock=60_000;
-  const s=createSupportServer({perClient:20,global:300,trustProxy:false,...opts},()=>clock);
+  const s=createSupportServer({perClient:20,global:300,trustProxy:false,...opts},()=>clock,options);
   s.listen(0,'127.0.0.1');await once(s,'listening');
   t.after(()=>{s.closeAllConnections();s.close();});
   const url='http://127.0.0.1:'+s.address().port;
@@ -44,6 +45,7 @@ test('private-shaped input, unexpected fields, invalid encodings and oversized r
   assert.equal((await f.post('{ broken')).status,400);
   assert.equal((await f.post('x'.repeat(2050))).status,413);
   assert.equal((await f.post({question:'About Echo'},{'Content-Type':'text/plain'})).status,415);
+  assert.equal((await f.post({question:'About Echo'},{'Content-Encoding':''})).status,415);
   assert.equal((await fetch(f.url+'/v1/lookup')).status,405);
 });
 test('per-IP/global quota resets; untrusted forwarding does not create per-IP buckets',async t=>{
@@ -60,4 +62,37 @@ test('process configuration defaults private bind and rejects unbounded limits',
   assert.throws(()=>config({LOOKUP_GLOBAL_PER_MINUTE:'0'}),/out of range/);
   assert.throws(()=>config({PORT:'bad'}),/positive integer/);
   assert.throws(()=>config({TRUST_PROXY_REAL_IP:'yes'}),/true or false/);
+});
+
+test('Node API closes a stalled request body at its read deadline and remains healthy',async t=>{
+  const f=await fixture(t,{}, {bodyTimeoutMs:50});
+  const response=await new Promise((resolve,reject)=>{
+    let result,closed=false;
+    const finish=()=>{if(result&&closed){clearTimeout(timer);resolve(result);}};
+    const req=http.request(f.url+'/v1/lookup',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Content-Length':'100'},
+    },res=>{
+      let body='';
+      res.setEncoding('utf8');
+      res.on('data',value=>body+=value);
+      res.on('end',()=>{
+        try {
+          result={status:res.statusCode,connection:res.headers.connection,body:JSON.parse(body)};
+          finish();
+        }catch(error){clearTimeout(timer);reject(error);}
+      });
+      res.on('error',reject);
+    });
+    const timer=setTimeout(()=>req.destroy(Error('No bounded response and socket closure for partial POST')),2000);
+    req.on('error',error=>{clearTimeout(timer);reject(error);});
+    req.on('socket',socket=>socket.once('close',()=>{closed=true;finish();}));
+    req.write('{"question":"');
+    // Do not end the request: the sender stalls before its declared body length.
+  });
+  assert.deepEqual(response,{
+    status:408,connection:'close',body:{error:'Request body timed out.'},
+  });
+  assert.equal((await fetch(f.url+'/health')).status,200);
+  assert.equal((await f.post({question:'Can I use Veyra AI without an API key?'})).status,200);
 });
