@@ -71,7 +71,7 @@ paths:
                     items: {$ref: '#/components/schemas/Source'}
                 required: [version, matched, answer, sources]
         '400': {description: Malformed or disallowed input.}
-        '408': {description: Request body exceeded the Workers read deadline.}
+        '408': {description: Request body exceeded the 3-second read deadline.}
         '413': {description: Body is larger than 2 KiB.}
         '415': {description: Expected uncompressed application/json.}
         '429':

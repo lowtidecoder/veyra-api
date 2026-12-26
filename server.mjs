@@ -2,22 +2,32 @@ import http from 'node:http';
 import {isIP} from 'node:net';
 import {pathToFileURL} from 'node:url';
 import {publicKB,statusError,lookup,validate} from './support-core.mjs';
-async function read(req) {
+const BODY_DEADLINE_MS=3000;
+async function read(req,timeoutMs) {
   const media=req.headers['content-type']?.split(';',1)[0].toLowerCase().trim();
-  if(media!=='application/json'||req.headers['content-encoding'])throw statusError(415,'Send uncompressed application/json.');
+  if(media!=='application/json'||Object.hasOwn(req.headers,'content-encoding'))throw statusError(415,'Send uncompressed application/json.');
   const max=2048;
   if(Number(req.headers['content-length']||0)>max)throw statusError(413,'Request body is too large.');
   const raw=await new Promise((resolve,reject)=>{
-    const chunks=[];let bytes=0,ignored=false;
+    const chunks=[];let bytes=0,done=false;
+    const finish=(error)=>{
+      if(done)return;
+      done=true;clearTimeout(timer);
+      if(error){chunks.length=0;reject(error);}
+      else resolve(Buffer.concat(chunks));
+    };
+    // Bound the entire body read independently of Node's periodic transport
+    // timeout. The handler closes timed-out connections after sending 408.
+    const timer=setTimeout(()=>finish(statusError(408,'Request body timed out.')),timeoutMs);
     req.on('data',c=>{
-      if(ignored)return;
+      if(done)return;
       bytes+=c.length;
-      if(bytes>max){ignored=true;reject(statusError(413,'Request body is too large.'));return;}
+      if(bytes>max){finish(statusError(413,'Request body is too large.'));return;}
       chunks.push(c);
     });
-    req.on('end',()=>{if(!ignored)resolve(Buffer.concat(chunks));});
-    req.on('error',reject);
-    req.on('aborted',()=>reject(statusError(400,'Request interrupted.')));
+    req.on('end',()=>finish());
+    req.on('error',()=>finish(statusError(400,'Request interrupted.')));
+    req.on('aborted',()=>finish(statusError(400,'Request interrupted.')));
   });
   try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));}
   catch{throw statusError(400,'Malformed UTF-8 JSON.');}
@@ -34,7 +44,7 @@ export function config(env) {
   if(!['true','false'].includes(trust))throw Error('TRUST_PROXY_REAL_IP must be true or false.');
   return {host:env.HOST||'127.0.0.1',port:int(env,'PORT',8080,65535),perClient:int(env,'LOOKUP_PER_MINUTE',20,1000),global:int(env,'LOOKUP_GLOBAL_PER_MINUTE',300,10000),trustProxy:trust==='true'};
 }
-export function createSupportServer(settings,now=Date.now) {
+export function createSupportServer(settings,now=Date.now,{bodyTimeoutMs=BODY_DEADLINE_MS}={}) {
   let minute=0,total=0;
   const clients=new Map();
   function take(req,res){
@@ -68,14 +78,14 @@ export function createSupportServer(settings,now=Date.now) {
       if(route==='/v1/lookup') {
         if(req.method!=='POST'){res.setHeader('Allow','POST');return send(405,{error:'Method not allowed.'});}
         take(req,res);
-        const payload=await read(req);
+        const payload=await read(req,bodyTimeoutMs);
         return send(200,lookup(validate(payload)));
       }
       return send(404,{error:'Not found.'});
     }catch(e) {
       if(res.destroyed)return;
       const status=e.status||500;
-      if(status===413)res.setHeader('Connection','close');
+      if(status===408||status===413)res.setHeader('Connection','close');
       return send(status,{error:status===500?'Unexpected error.':e.message});
     }
   };
