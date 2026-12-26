@@ -1,6 +1,6 @@
 # Veyra Public Support client
 
-`@lowtidecoder/veyra-support` is a dependency-free Node.js 22+ client for the versioned [Veyra Public Support API](https://github.com/lowtidecoder/veyra-api). It works in both CommonJS and ESM; TypeScript declarations are included. Build a local tarball with `npm pack` in this directory, then install it from your application with `npm install /path/to/lowtidecoder-veyra-support-1.0.0.tgz`. Source installation from a checkout is also supported. This README does not imply publication to the npm registry.
+`@lowtidecoder/veyra-support` is a dependency-free Node.js 22+ client for the versioned [Veyra Public Support API](https://github.com/lowtidecoder/veyra-api). It works in both CommonJS and ESM; TypeScript declarations are included. Build a local tarball with `npm pack` in this directory, then install it from your application with `npm install /path/to/lowtidecoder-veyra-support-1.0.1.tgz`. Source installation from a checkout is also supported. This README does not imply publication to the npm registry.
 
 ```js
 import { createSupportClient, SUPPORT_TOPICS } from '@lowtidecoder/veyra-support';
@@ -30,8 +30,16 @@ CommonJS: `const { createSupportClient, SUPPORT_TOPICS } = require('@lowtidecode
 npm run check
 npm test
 npm pack --dry-run
+# From the repository root: bash scripts/check-support-sdk-pack.sh
 ```
 
 ### Rolling out updated Tickets links
 
-Update and verify consuming applications’ SDK and any secondary source allowlists before deploying the new API knowledge file. Older clients ignore the new canonical source URLs until they are updated, but still return the public answer. Do not overwrite published package archives or deploy the Worker merely by merging this source change.
+Version 1.0.1 is a source release candidate. The current published 1.0.0 package and its immutable GitHub mirror remain unchanged; this source does not publish a new package.
+
+1. Run the test and pack checks, review the exact archive, and confirm version 1.0.1 remains unused in the intended registry before a separately approved publication.
+2. Pin the verified 1.0.1 package (with its integrity in the lockfile) in Veyra Echo and Cerberus Tickets. Echo's secondary allowlist must accept the two exact canonical URLs; Tickets delegates source validation to the SDK. Test old and new Worker responses, both ticket topics, private replies, and rejection of untrusted URLs. Update any other consumers consistently.
+3. Deploy and verify those clients on their approved hosts before deploying the new API knowledge file. Older clients ignore the new canonical source URLs until they are updated, but still return the public answer.
+4. Verify the two public FAQ lookups and documentation links after the Worker rollout. If a client cannot be updated, defer or roll back the knowledge change; 1.0.1 also understands the old URLs.
+
+Do not overwrite 1.0.0 or its mirror, republish an existing version, or deploy the Worker merely by merging this source change.
