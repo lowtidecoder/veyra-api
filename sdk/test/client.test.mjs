@@ -6,7 +6,7 @@ const common=createRequire(import.meta.url)('@lowtidecoder/veyra-support');
 const origin='https://support.veyra.example';
 const url=origin+'/v1/lookup';
 const sample='open-ticket';
-const allowed='https://cerberustickets.wispbyte.app/#commands';
+const allowed='https://github.com/Cerberus-Bots/Cerberus-Tickets#commands';
 const body=(extra={})=>({version:'1',matched:true,question:SUPPORT_TOPICS[sample].question,answer:'Open the public support panel.',sources:[{url:allowed}],...extra});
 test('named imports and CJS require expose the same implementation and frozen topics',()=>{
   assert.equal(common.createSupportClient,createSupportClient);
@@ -45,6 +45,16 @@ test('only verified docs survive and plain text cannot contain a mention or arbi
   const client=createSupportClient({origin,fetch:async()=>Response.json(body({answer:'<@123> @everyone [x](https://example.com) safe',
     sources:[{url:'https://example.com'},{url:allowed},{url:allowed}]}))});
   assert.deepEqual(await client.lookup(sample),{answer:'123 everyone x link omitted safe',sources:[allowed]});
+});
+test('Tickets sources normalize exact legacy URLs to canonical repository anchors',async()=>{
+  const command='https://github.com/Cerberus-Bots/Cerberus-Tickets#commands';
+  const privacy='https://github.com/Cerberus-Bots/Cerberus-Tickets#privacy-and-transcripts';
+  const client=createSupportClient({origin,fetch:async()=>Response.json(body({sources:[
+    {url:'https://cerberustickets.wispbyte.app/#commands'},{url:command},{url:'https://cerberustickets.wispbyte.app/#privacy'},{url:privacy},
+    {url:command+'-lookalike'},{url:'https://github.com.evil.example/Cerberus-Bots/Cerberus-Tickets#commands'},
+    {url:'https://cerberustickets.wispbyte.app/?redirect=evil#commands'}
+  ]}))});
+  assert.deepEqual((await client.lookup(sample)).sources,[command,privacy]);
 });
 test('malformed, oversized, redirected, rate limited, and mismatched responses fail closed',async()=>{
   for(const factory of [
