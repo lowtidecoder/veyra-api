@@ -80,11 +80,10 @@ To build and test a local copy instead:
 ```sh
 npm run test --prefix sdk
 npm pack ./sdk
-npm install ./lowtidecoder-veyra-support-1.0.0.tgz
+npm install ./lowtidecoder-veyra-support-1.0.1.tgz
 ```
 
-The SDK is separate from the API server. Existing integration branches may
-still reference the pre-release GitHub archive until their lockfiles are updated.
+The local source candidate is 1.0.1; the public npm package is still 1.0.0 until a separate publication. Verify the candidate archive with `bash scripts/check-support-sdk-pack.sh`. The SDK and API server are independently versioned; the API wire version stays `1`. See the [SDK rollout guide](sdk/README.md#rolling-out-updated-tickets-links) before changing the live FAQ knowledge. Existing consumers may still pin the immutable 1.0.0 GitHub archive until their lockfiles are updated.
 
 ## Chat API
 
